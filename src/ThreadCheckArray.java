@@ -14,7 +14,10 @@ public class ThreadCheckArray implements Runnable {
     public ThreadCheckArray(SharedData sd) {
         this.sd = sd;
         synchronized (sd) {
-            array = sd.getArray();
+            array = new ArrayList<>();
+            for (int value : sd.getArray()) {
+                array.add(value);
+            }
             b = sd.getB();
         }
         winArray = new boolean[array.size()];
@@ -30,42 +33,59 @@ public class ThreadCheckArray implements Runnable {
         synchronized (sd) {
             if (sd.getFlag()) return;
         }
+
         if (n == 1) {
-            if(b == 0 || b == array.get(n-1)) {
+            if (b == 0 || b == array.get(n - 1)) {
                 flag = true;
-                synchronized (sd) { sd.setFlag(true); }
+                synchronized (sd) {
+                    sd.setFlag(true);
+                }
             }
-            if (b == array.get(n-1)) winArray[n-1] = true;
+            if (b == array.get(n - 1)) {
+                winArray[n - 1] = true;
+            }
             return;
         }
 
-        rec(n-1, b - array.get(n-1));
-        if (flag) winArray[n-1] = true;
+        rec(n - 1, b - array.get(n - 1));
+        if (flag) winArray[n - 1] = true;
+
         synchronized (sd) {
             if (sd.getFlag()) return;
         }
-        rec(n-1, b);
+        rec(n - 1, b);
     }
     /**
      * Executes the subset sum search in a thread.
      * Coordinates the search result using shared data.
      */
+    @Override
     public void run() {
-        if (array.size() != 1)
-            if (Thread.currentThread().getName().equals("thread1"))
+        if (array.size() != 1) {
+            if (Thread.currentThread().getName().equals("thread1")) {
                 rec(array.size() - 1, b - array.get(array.size() - 1));
-            else
-                rec(array.size()-1, b);
-        if (array.size() == 1)
+            } else {
+                rec(array.size() - 1, b);
+            }
+        }
+
+        if (array.size() == 1) {
             if (b == array.get(0) && !flag) {
                 winArray[0] = true;
                 flag = true;
-                synchronized (sd) { sd.setFlag(true); }
+                synchronized (sd) {
+                    sd.setFlag(true);
+                }
             }
+        }
+
         if (flag) {
-            if (Thread.currentThread().getName().equals("thread1"))
+            if (Thread.currentThread().getName().equals("thread1")) {
                 winArray[array.size() - 1] = true;
-            synchronized (sd) { sd.setWinArray(winArray); }
+            }
+            synchronized (sd) {
+                sd.setWinArray(winArray);
+            }
         }
     }
 }
